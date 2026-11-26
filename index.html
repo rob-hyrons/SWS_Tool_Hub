@@ -149,7 +149,7 @@
                 Margin Calculator
             </button>
 
-                        <!--bolts Calculator Button -->
+            <!-- Bolts Calculator Button -->
             <button class="btn" onclick="loadPage('bolts','https://rob-hyrons.github.io/bolt-pull-out-force/')" id="btn-bolts">
                 Bolts Calculator
             </button>
@@ -161,7 +161,7 @@
 
         <div class="sidebar-footer">
             <p><strong>Version History</strong></p>
-            <p>Current: v1.02</p>
+            <p>Current: v1.03</p>
         </div>
     </nav>
 
@@ -174,10 +174,9 @@
             'bomb': 'https://rob-hyrons.github.io/Drive-and-Saftey-brake/',
             'timings': 'https://rob-hyrons.github.io/production-timings/',
             'ordering': 'https://rob-hyrons.github.io/Part-assembly-ordering-/',
-            'evo': 'https://rob-hyrons.github.io/EVO_3d_model/', /* Added missing comma here */
-            'size-charts': 'https://rob-hyrons.github.io/SWS-size-charts/', /* Fixed key name */
+            'evo': 'https://rob-hyrons.github.io/EVO_3d_model/',
+            'size-charts': 'https://rob-hyrons.github.io/SWS-size-charts/',
             'bolts': 'https://rob-hyrons.github.io/bolt-pull-out-force/'
-            
         };
 
         function loadPage(key, url) {
@@ -207,8 +206,26 @@
                 <html>
                 <head>
                     <style>
-                        body { font-family: 'Segoe UI', sans-serif; padding: 40px; background: #f4f7f6; display: flex; justify-content: center; }
-                        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+                        body {
+                            font-family: 'Segoe UI', sans-serif;
+                            padding: 30px 20px;
+                            margin: 0;
+                            background: #f4f7f6;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            gap: 24px;
+                            box-sizing: border-box;
+                        }
+                        .card {
+                            background: white;
+                            padding: 30px;
+                            border-radius: 12px;
+                            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                            width: 100%;
+                            max-width: 400px;
+                            box-sizing: border-box;
+                        }
                         h2 { color: #2c3e50; margin-top: 0; font-size: 22px; }
                         .input-group { margin-bottom: 20px; }
                         label { display: block; margin-bottom: 8px; font-weight: bold; color: #34495e; font-size: 14px; }
@@ -217,9 +234,11 @@
                         .result { background: #f9f0ff; padding: 20px; border-radius: 8px; border: 1px solid #8e44ad; margin-top: 20px; text-align: center; }
                         .result-label { font-size: 12px; color: #8e44ad; text-transform: uppercase; margin-bottom: 5px; font-weight: bold; }
                         .result-price { font-size: 32px; font-weight: bold; color: #2c3e50; }
+                        .result-sub { font-size: 13px; color: #5d6d7e; margin-top: 6px; }
                     </style>
                 </head>
                 <body>
+                    <!-- Widget 1: Recommended Sale Price -->
                     <div class="card">
                         <h2>Margin Calculator</h2>
                         <div class="input-group">
@@ -235,6 +254,25 @@
                             <div class="result-price" id="total">£0.00</div>
                         </div>
                     </div>
+
+                    <!-- Widget 2: Calculate Margin from Current Sale Price -->
+                    <div class="card">
+                        <h2>Current Margin Calculator</h2>
+                        <div class="input-group">
+                            <label>Current Sale Price (£)</label>
+                            <input type="number" id="rev-sale" placeholder="0.00" oninput="calculateReverse()" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label>Cost Value (£)</label>
+                            <input type="number" id="rev-cost" placeholder="0.00" oninput="calculateReverse()" step="0.01">
+                        </div>
+                        <div class="result">
+                            <div class="result-label">Calculated Margin</div>
+                            <div class="result-price" id="rev-margin">0.00%</div>
+                            <div class="result-sub" id="rev-profit">Profit: £0.00</div>
+                        </div>
+                    </div>
+
                     <script>
                         function calculate() {
                             const cost = parseFloat(document.getElementById('cost').value) || 0;
@@ -246,6 +284,33 @@
                             // Formula: Sale Price = Cost / (1 - Margin/100)
                             const salePrice = cost / (1 - (margin / 100));
                             document.getElementById('total').innerText = "£" + salePrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                        }
+
+                        function calculateReverse() {
+                            const sale = parseFloat(document.getElementById('rev-sale').value) || 0;
+                            const cost = parseFloat(document.getElementById('rev-cost').value) || 0;
+                            const marginEl = document.getElementById('rev-margin');
+                            const profitEl = document.getElementById('rev-profit');
+
+                            if (sale <= 0) {
+                                marginEl.innerText = "0.00%";
+                                marginEl.style.color = "#2c3e50";
+                                profitEl.innerText = "Profit: £0.00";
+                                return;
+                            }
+
+                            // Formula: Margin (%) = ((Sale Price - Cost) / Sale Price) * 100
+                            const profit = sale - cost;
+                            const margin = (profit / sale) * 100;
+
+                            marginEl.innerText = margin.toFixed(2) + "%";
+                            marginEl.style.color = margin < 0 ? "#c0392b" : "#2c3e50";
+
+                            const formattedProfit = (profit < 0 ? "-£" : "£") + Math.abs(profit).toLocaleString(undefined, {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            });
+                            profitEl.innerText = "Profit: " + formattedProfit;
                         }
                     <\/script>
                 </body>
